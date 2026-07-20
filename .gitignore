@@ -1,0 +1,37 @@
+# AI assistant files (local-only, not part of the shipped project)
+CLAUDE.md
+.claude/
+.cursorrules
+.cursor/
+.github/copilot-instructions.md
+.windsurfrules
+AGENTS.md
+.aider*
+
+# UI reference mockup (not shipped app code)
+acha-ui-mockup.html
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+*.tsbuildinfo
+
+# Convex
+convex/_generated/
+.convex/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Logs / editor / OS
+*.log
+npm-debug.log*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

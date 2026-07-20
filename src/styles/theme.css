@@ -1,0 +1,191 @@
+@import 'tailwindcss';
+
+/* Self-hosted — the mockup used a render-blocking Google Fonts <link>. */
+@import '@fontsource/kalam/400.css';
+@import '@fontsource/kalam/700.css';
+@import '@fontsource/nunito/400.css';
+@import '@fontsource/nunito/600.css';
+@import '@fontsource/nunito/700.css';
+@import '@fontsource/nunito/400-italic.css';
+
+/*
+  ACHA design tokens.
+
+  Hex values are ported verbatim from acha-ui-mockup.html (:root, lines 21-28).
+  Do not approximate them — the warm notebook palette is the product's identity.
+
+  Colour carries meaning on two independent axes (spec §4):
+    - node fill  = identity  (type colour, or a faction's own campaign colour)
+    - edge hue   = status    (confirmed / proposed / conflict)
+  Relation *type* is conveyed by an edge label, never by hue.
+  `gm_only` is signalled with a 🔒 glyph + hatching, never a colour, so
+  visibility never competes with the identity/status channels.
+*/
+@theme {
+  /* --- surfaces --- */
+  --color-bg: #ede3ce;
+  --color-panel: #f6efdc;
+  --color-panel-alt: #e7dcc0;
+  --color-border: #c7b98f;
+
+  /* --- ink --- */
+  --color-text: #493f30;
+  --color-text-dim: #8a7c60;
+
+  /* --- node identity: type colours --- */
+  --color-character: #c9a15a;
+  --color-location: #7fa394;
+  --color-item: #b79b71;
+  --color-session: #9c8aa5;
+  /*
+    NOTE: there is deliberately no --color-faction token. Faction nodes draw
+    their fill from the campaign's own palette (vaults.factionPalette), not from
+    a global constant. The mockup's --bellato/--holycora/--accretia are example
+    seeds for one world and live in convex/seed.ts, not here.
+  */
+
+  /* --- edge status + semantic accents --- */
+  --color-ai: #a08cb5;
+  --color-confirm: #7c9464;
+  --color-warn: #c98a4f;
+
+  /* --- AI sticky note (mockup hardcoded these inline) --- */
+  --color-ai-note-bg: #f3ecfa;
+  --color-ai-note-border: #d9cbe8;
+  --color-ai-note-ink: #5f5075;
+  /*
+    The mode pills inside the sticky note sit one step darker than the note's
+    own border/ink so they read as controls rather than as more note surface.
+    Kept as separate tokens rather than collapsed onto the two above — the
+    difference is small but deliberate in the mockup.
+  */
+  --color-ai-chip-border: #c3b0d6;
+  --color-ai-chip-ink: #6c5c82;
+
+  /* --- type --- */
+  --font-hand: 'Kalam', cursive;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  /* --- chrome metrics --- */
+  --spacing-topbar: 52px;
+}
+
+/*
+  Hand-drawn utilities.
+
+  The mockup repeats one-off asymmetric radii and rotations inline everywhere
+  (e.g. `border-radius:12px 10px 13px 9px/9px 13px 10px 12px`). Promoting them
+  to a named set keeps the doodle feel systematic instead of copy-pasted, and
+  means a future tweak happens in one place.
+*/
+@utility rounded-blob-sm {
+  border-radius: 8px 10px 7px 11px;
+}
+@utility rounded-blob {
+  border-radius: 12px 10px 13px 9px / 9px 13px 10px 12px;
+}
+@utility rounded-blob-lg {
+  border-radius: 14px 11px 15px 10px / 11px 15px 10px 14px;
+}
+@utility rounded-blob-pill {
+  border-radius: 20px 16px 22px 14px;
+}
+/* Organic avatar/badge shape from the mockup's .ava */
+@utility rounded-blob-round {
+  border-radius: 48% 52% 55% 45% / 52% 48% 52% 48%;
+}
+
+/* Slight "pinned by hand" tilts. */
+@utility rotate-jot-1 {
+  rotate: -1.5deg;
+}
+@utility rotate-jot-2 {
+  rotate: 0.7deg;
+}
+@utility rotate-jot-3 {
+  rotate: -0.8deg;
+}
+@utility rotate-jot-4 {
+  rotate: 1.5deg;
+}
+
+/* Ruled-notebook paper texture. */
+@utility bg-ruled {
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 31px,
+    color-mix(in srgb, var(--color-border) 16%, transparent) 32px
+  );
+}
+
+/* GM-only hatching (spec §4: texture, never hue). */
+@utility bg-hatched {
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--color-warn) 8%, transparent),
+    color-mix(in srgb, var(--color-warn) 8%, transparent) 10px,
+    color-mix(in srgb, var(--color-warn) 14%, transparent) 10px,
+    color-mix(in srgb, var(--color-warn) 14%, transparent) 20px
+  );
+}
+
+/* Washi tape strip for sticky panels (mockup .ai-note::before). */
+@utility washi-tape {
+  &::before {
+    content: '';
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 90px;
+    height: 23px;
+    translate: -50% 0;
+    rotate: 2deg;
+    background: color-mix(in srgb, var(--color-ai) 55%, transparent);
+    border-left: 2px dashed rgb(255 255 255 / 0.55);
+    border-right: 2px dashed rgb(255 255 255 / 0.55);
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /*
+    The mockup has no keyboard story at all. Give every interactive element a
+    visible, on-brand focus ring rather than relying on the UA default, which
+    is nearly invisible against the beige palette.
+  */
+  :focus-visible {
+    outline: 2.5px dashed var(--color-warn);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /*
+    The mockup animates unconditionally. Respect the OS setting — this also
+    stops the force simulation from wobbling for anyone who asked it not to
+    (see useSimulation.ts, which reads this same preference).
+  */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

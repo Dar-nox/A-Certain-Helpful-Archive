@@ -1,0 +1,17 @@
+# Dependencies / build output (Vite + Convex app)
+node_modules/
+dist/
+build/
+convex/_generated/
+
+# Env / secrets
+.env
+.env.*
+
+# Logs and caches
+*.log
+.cache/
+coverage/
+
+# VCS internals
+.git/
