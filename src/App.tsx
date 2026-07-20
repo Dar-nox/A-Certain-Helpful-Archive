@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Authenticated, AuthLoading, Unauthenticated } from 'convex/react';
+import { SignInForm } from '@/components/auth/SignInForm';
 import { TooltipProvider } from '@/components/ui/Tooltip';
 import { AppShell } from '@/components/layout/AppShell';
 import { TopBar, type ViewMode } from '@/components/layout/TopBar';
@@ -17,12 +19,39 @@ import {
 /**
  * Application root.
  *
- * Deliberately runs on `demoData` rather than Convex: the shell must render
- * standalone so the layout, overlays and styling can be built and reviewed
- * before the backend exists. Swapping `demoNodes` for a `useQuery` is the only
- * change needed here once the schema lands.
+ * Gates the workspace behind auth, but only when a deployment is actually
+ * configured. Without one, `ConvexProvider` still supplies auth state — it is
+ * simply always "unauthenticated" — so an unconditional gate would strand the
+ * offline demo shell on a sign-in form it could never get past. Branching on
+ * the same signal `main.tsx` uses keeps that path working.
  */
 export function App() {
+  if (!import.meta.env.VITE_CONVEX_URL) return <Workspace />;
+
+  return (
+    <>
+      <AuthLoading>
+        <div className="bg-ruled font-hand text-text-dim flex h-full items-center justify-center">
+          Opening the archive…
+        </div>
+      </AuthLoading>
+      <Authenticated>
+        <Workspace />
+      </Authenticated>
+      <Unauthenticated>
+        <SignInForm />
+      </Unauthenticated>
+    </>
+  );
+}
+
+/**
+ * The three-pane workspace.
+ *
+ * Still runs on `demoData` rather than Convex — migrating it to `useQuery` is
+ * separate work. The seam is already cut in `src/graph/useGraphData.ts`.
+ */
+function Workspace() {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>('luka');
   const [mode, setMode] = useState<ViewMode>('gm');
   const [aiMode, setAiMode] = useState<AiMode>('organizer');

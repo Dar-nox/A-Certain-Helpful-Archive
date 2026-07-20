@@ -1,8 +1,13 @@
 import type { GenericDatabaseWriter } from 'convex/server';
-import { internalMutation } from './_generated/server';
+import { internalMutation, mutation } from './_generated/server';
 import type { DataModel, Id } from './_generated/dataModel';
 import { computeEffectiveVisibility } from './model/edges';
+import { requireUser } from './lib/membership';
 import { DEFAULT_FACTION_PALETTE } from './vaults';
+
+/** Names the seeded vault, and doubles as the idempotency key for
+ *  `seedDemoForMe` below. */
+export const DEMO_VAULT_NAME = 'Demo Campaign';
 
 /**
  * Demo vault seed — mirrors the 6 nodes / 6 edges in `acha-ui-mockup.html` so
@@ -35,6 +40,15 @@ import { DEFAULT_FACTION_PALETTE } from './vaults';
  */
 export async function seedDemoVault(
   db: GenericDatabaseWriter<DataModel>,
+  options: {
+    /**
+     * Use this existing user as the vault's GM/owner instead of minting a
+     * synthetic one. This is what makes the demo world reachable from a real
+     * signed-in account: without it the vault is owned by `gm@acha.local`, whom
+     * nobody can log in as, so a real user is not a member and sees nothing.
+     */
+    gmUserId?: Id<'users'>;
+  } = {},
 ): Promise<{
   vaultId: Id<'vaults'>;
   gmUserId: Id<'users'>;
@@ -43,17 +57,19 @@ export async function seedDemoVault(
 }> {
   // -- users & vault -------------------------------------------------------
 
-  const gmUserId = await db.insert('users', {
-    name: 'Demo GM',
-    email: 'gm@acha.local',
-  });
+  const gmUserId =
+    options.gmUserId ??
+    (await db.insert('users', {
+      name: 'Demo GM',
+      email: 'gm@acha.local',
+    }));
   const playerUserId = await db.insert('users', {
     name: 'Demo Player',
     email: 'player@acha.local',
   });
 
   const vaultId = await db.insert('vaults', {
-    name: 'Demo Campaign',
+    name: DEMO_VAULT_NAME,
     ownerId: gmUserId,
     // Faction identity colours live on the VAULT (spec §4) — they are
     // per-campaign and user-editable, not theme constants. #B8654F / #CDBB8C /
@@ -210,6 +226,35 @@ export const seedDemo = internalMutation({
   args: {},
   handler: async (ctx) => {
     const { vaultId } = await seedDemoVault(ctx.db);
+    return vaultId;
+  },
+});
+
+/**
+ * Browser entry point: seed the demo world and make ME its GM.
+ *
+ * A public `mutation`, unlike `seedDemo` above, because it needs an
+ * authenticated caller to enrol — `npx convex run` has no identity, so this
+ * could not be `internalMutation` and still do its job.
+ *
+ * Idempotent by owner: calling it twice returns the vault you already have
+ * rather than seeding a second copy. That matters both for the obvious
+ * double-click and because this is publicly callable — without the guard, a
+ * signed-in user could seed unbounded vaults.
+ */
+export const seedDemoForMe = mutation({
+  args: {},
+  handler: async (ctx): Promise<Id<'vaults'>> => {
+    const userId = await requireUser(ctx);
+
+    const existing = await ctx.db
+      .query('vaults')
+      .withIndex('by_owner', (q) => q.eq('ownerId', userId))
+      .filter((q) => q.eq(q.field('name'), DEMO_VAULT_NAME))
+      .first();
+    if (existing) return existing._id;
+
+    const { vaultId } = await seedDemoVault(ctx.db, { gmUserId: userId });
     return vaultId;
   },
 });

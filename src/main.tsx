@@ -1,16 +1,23 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ConvexProvider, ConvexReactClient } from 'convex/react';
+import { ConvexAuthProvider } from '@convex-dev/auth/react';
 import { App } from '@/App';
 import './styles/theme.css';
 
 /**
  * Entry point.
  *
- * The Convex client is constructed here and provided to the tree, but the shell
- * itself renders entirely from demo data — nothing below this file calls a
- * Convex hook yet. That is intentional: the UI must come up even with no
- * deployment configured, so the app is developable before the backend exists.
+ * Two mount paths, chosen by whether a deployment is actually configured:
+ *
+ *   - VITE_CONVEX_URL set   -> ConvexAuthProvider. The real app.
+ *   - VITE_CONVEX_URL unset -> plain ConvexProvider against a placeholder URL,
+ *                              which is enough for the demo-data shell to boot.
+ *
+ * The branch is not cosmetic. ConvexAuthProvider begins authenticating as soon
+ * as it mounts, so pointing it at the placeholder would produce a permanently
+ * failing auth loop instead of a usable offline shell — and the ability to work
+ * on the UI with no backend running is a property worth keeping.
  */
 const convexUrl = import.meta.env.VITE_CONVEX_URL as string | undefined;
 
@@ -34,8 +41,14 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <ConvexProvider client={convex}>
-      <App />
-    </ConvexProvider>
+    {convexUrl ? (
+      <ConvexAuthProvider client={convex}>
+        <App />
+      </ConvexAuthProvider>
+    ) : (
+      <ConvexProvider client={convex}>
+        <App />
+      </ConvexProvider>
+    )}
   </StrictMode>,
 );
