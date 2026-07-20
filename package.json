@@ -17,6 +17,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@auth/core": "^0.37.4",
     "@convex-dev/auth": "^0.0.87",
     "@fontsource/kalam": "^5.1.0",
     "@fontsource/nunito": "^5.1.0",
@@ -30,8 +31,8 @@
     "@tiptap/starter-kit": "^2.11.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "convex": "^1.19.0",
-    "convex-helpers": "^0.1.68",
+    "convex": "^1.42.3",
+    "convex-helpers": "^0.1.120",
     "d3-force": "^3.0.0",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
@@ -46,6 +47,7 @@
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@types/d3-force": "^3.0.10",
+    "@types/node": "^26.1.1",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",
